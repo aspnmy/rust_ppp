@@ -10,9 +10,10 @@ tokio = { workspace = true }
 bytes = { workspace = true }
 thiserror = { workspace = true }
 tracing = { workspace = true }
+async-trait = "0.1"
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-tun = "0.8"
+tun = { version = "0.8", features = ["async"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 wintun = "0.5"

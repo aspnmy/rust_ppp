@@ -6,7 +6,7 @@ description = "lwIP replacement — embedded TCP/IP stack based on smoltcp"
 repository = "https://github.com/your-org/rust-ppp-lwip"
 
 [dependencies]
-smoltcp = { version = "0.11", features = ["proto-ipv4", "proto-ipv6", "socket-tcp", "socket-udp", "socket-icmp", "socket-raw"] }
+smoltcp = { version = "0.11", features = ["medium-ip", "proto-ipv4", "proto-ipv6", "socket-tcp", "socket-udp", "socket-icmp", "socket-raw"] }
 managed = "0.8"
 bytes = { workspace = true }
 thiserror = { workspace = true }

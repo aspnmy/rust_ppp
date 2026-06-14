@@ -1,0 +1,176 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build-${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            bin: pppd
+            archive: tar.gz
+            cross: false
+            features: "mimalloc"
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-musl
+            bin: pppd
+            archive: tar.gz
+            cross: true
+            features: ""
+          - os: ubuntu-latest
+            target: i686-unknown-linux-musl
+            bin: pppd
+            archive: tar.gz
+            cross: true
+            features: ""
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-gnu
+            bin: pppd
+            archive: tar.gz
+            cross: true
+            features: "mimalloc"
+          - os: ubuntu-latest
+            target: aarch64-unknown-linux-musl
+            bin: pppd
+            archive: tar.gz
+            cross: true
+            features: ""
+          - os: ubuntu-latest
+            target: armv7-unknown-linux-gnueabihf
+            bin: pppd
+            archive: tar.gz
+            cross: true
+            features: ""
+          - os: ubuntu-latest
+            target: arm-unknown-linux-gnueabihf
+            bin: pppd
+            archive: tar.gz
+            cross: true
+            features: ""
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            bin: pppd
+            archive: tar.gz
+            cross: false
+            features: "mimalloc"
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            bin: pppd
+            archive: tar.gz
+            cross: false
+            features: "mimalloc"
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            bin: pppd.exe
+            archive: zip
+            cross: false
+            features: "mimalloc"
+          - os: windows-latest
+            target: i686-pc-windows-msvc
+            bin: pppd.exe
+            archive: zip
+            cross: false
+            features: "mimalloc"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Setup cross (cross-compilation)
+        if: matrix.cross == true
+        shell: bash
+        run: |
+          curl -fsSL https://github.com/cross-rs/cross/releases/latest/download/cross-x86_64-unknown-linux-musl.tar.gz | tar -xz -C /tmp
+          mv /tmp/cross /usr/local/bin/cross
+          cross --version
+
+      - name: Install system deps (Linux native)
+        if: matrix.os == 'ubuntu-latest' && matrix.cross == false
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            rdma-core librdmacm-dev libibverbs-dev \
+            pkg-config libssl-dev
+
+      - name: Build (native)
+        if: matrix.cross == false
+        shell: bash
+        run: cargo build --release --target ${{ matrix.target }} --features "${{ matrix.features }}"
+
+      - name: Build (cross)
+        if: matrix.cross == true
+        shell: bash
+        run: cross build --release --target ${{ matrix.target }} --features "${{ matrix.features }}"
+
+      - name: Prepare artifact directory
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/${{ matrix.bin }}" dist/
+          if [ -f README.md ]; then cp README.md dist/; fi
+          if [ -f LICENSE ]; then cp LICENSE dist/; fi
+          if [ -f README_CN.md ]; then cp README_CN.md dist/; fi
+
+      - name: Create tar.gz archive
+        if: matrix.archive == 'tar.gz'
+        shell: bash
+        run: |
+          cd dist
+          tar -czf "../pppd-${{ github.ref_name }}-${{ matrix.target }}.tar.gz" .
+          cd ..
+          ls -la "pppd-${{ github.ref_name }}-${{ matrix.target }}.tar.gz"
+
+      - name: Create zip archive
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "dist/*" -DestinationPath "pppd-${{ github.ref_name }}-${{ matrix.target }}.zip"
+          Get-Item "pppd-${{ github.ref_name }}-${{ matrix.target }}.zip"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pppd-${{ github.ref_name }}-${{ matrix.target }}
+          path: pppd-${{ github.ref_name }}-${{ matrix.target }}.*
+          compression-level: 0
+          retention-days: 7
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Display artifacts
+        shell: bash
+        run: ls -R artifacts/
+
+      - name: Create Release and upload assets
+        uses: softprops/action-gh-release@v2
+        with:
+          files: 'artifacts/**/*'
+          generate_release_notes: true
+          prerelease: false
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

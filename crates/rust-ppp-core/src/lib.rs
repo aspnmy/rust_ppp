@@ -1,14 +1,14 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+//! # rust-ppp-core
+//!
+//! Core types, configuration, and cryptography primitives for rust_ppp2.
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+pub mod config;
+pub mod crypto;
+pub mod types;
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+// Re-exports for convenient use by dependents.
+pub use config::AppConfiguration;
+pub use crypto::{delta_decode, delta_encode, derive_key, random_iv, shuffle_data, unshuffle_data};
+pub use crypto::{CipherKind, Ciphertext, CryptoError};
+pub use types::{htonl, htons, ntohl, ntohs};
+pub use types::{Buffer, Int128, Stopwatch};
