@@ -1,0 +1,11 @@
+[package]
+name = "rust-ppp-protocol"
+version = "0.1.0"
+edition = "2021"
+description = "VirtualEthernetPacket protocol, frame serialization"
+
+[dependencies]
+rust-ppp-core = { path = "../rust-ppp-core" }
+bytes = "1"
+thiserror = "2"
+tracing = "0.1"

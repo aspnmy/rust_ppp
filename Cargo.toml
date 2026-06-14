@@ -1,0 +1,44 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rust-ppp-core",
+    "crates/rust-ppp-protocol",
+    "crates/rust-ppp-transport",
+    "crates/rust-ppp-tap",
+    "crates/rust-ppp-server",
+    "crates/rust-ppp-client",
+    "crates/rust-ppp-proxy",
+    "crates/rust-ppp-lwip",
+]
+
+[package]
+name = "rust_ppp2"
+version = "0.1.0"
+edition = "2021"
+description = "PPP PRIVATE NETWORK™ 2 — Rust rewrite of openppp2 VPN"
+
+[dependencies]
+rust-ppp-core = { path = "crates/rust-ppp-core" }
+rust-ppp-protocol = { path = "crates/rust-ppp-protocol" }
+rust-ppp-transport = { path = "crates/rust-ppp-transport" }
+rust-ppp-tap = { path = "crates/rust-ppp-tap" }
+rust-ppp-server = { path = "crates/rust-ppp-server" }
+rust-ppp-client = { path = "crates/rust-ppp-client" }
+rust-ppp-proxy = { path = "crates/rust-ppp-proxy" }
+rust-ppp-lwip = { path = "crates/rust-ppp-lwip" }
+
+tokio = { version = "1", features = ["full"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4", features = ["derive"] }
+tikv-jemallocator = "0.6"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = true
+
+[[bin]]
+name = "pppd"
+path = "src/main.rs"

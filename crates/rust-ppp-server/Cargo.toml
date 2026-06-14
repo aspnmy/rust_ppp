@@ -1,0 +1,18 @@
+[package]
+name = "rust-ppp-server"
+version = "0.1.0"
+edition = "2021"
+description = "Server-side: VirtualEthernetSwitcher, ManagedServer"
+
+[dependencies]
+rust-ppp-core = { path = "../rust-ppp-core" }
+rust-ppp-protocol = { path = "../rust-ppp-protocol" }
+rust-ppp-transport = { path = "../rust-ppp-transport" }
+rust-ppp-tap = { path = "../rust-ppp-tap" }
+rust-ppp-lwip = { path = "../rust-ppp-lwip" }
+tokio = { version = "1", features = ["full"] }
+bytes = "1"
+futures = "0.3"
+thiserror = "2"
+tracing = "0.1"
+serde = { version = "1", features = ["derive"] }

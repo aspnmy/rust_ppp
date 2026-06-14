@@ -1,0 +1,17 @@
+/target
+**/*.rs.bk
+*.swp
+*.swo
+*~
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# Config template
+appsettings.json
+
+# Generated
+bin/
+test_output/

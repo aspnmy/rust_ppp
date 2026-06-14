@@ -1,0 +1,16 @@
+[package]
+name = "rust-ppp-proxy"
+version = "0.1.0"
+edition = "2021"
+description = "HTTP/SOCKS5 proxy implementations"
+
+[dependencies]
+rust-ppp-core = { path = "../rust-ppp-core" }
+tokio = { version = "1", features = ["full"] }
+bytes = "1"
+futures = "0.3"
+hyper = { version = "1", features = ["server"] }
+http-body-util = "0.1"
+thiserror = "2"
+tracing = "0.1"
+serde = { version = "1", features = ["derive"] }

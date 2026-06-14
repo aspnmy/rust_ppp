@@ -1,0 +1,19 @@
+[package]
+name = "rust-ppp-client"
+version = "0.1.0"
+edition = "2021"
+description = "Client-side: VEthernetExchanger, NetworkSwitcher"
+
+[dependencies]
+rust-ppp-core = { path = "../rust-ppp-core" }
+rust-ppp-protocol = { path = "../rust-ppp-protocol" }
+rust-ppp-transport = { path = "../rust-ppp-transport" }
+rust-ppp-tap = { path = "../rust-ppp-tap" }
+rust-ppp-proxy = { path = "../rust-ppp-proxy" }
+rust-ppp-lwip = { path = "../rust-ppp-lwip" }
+tokio = { version = "1", features = ["full"] }
+bytes = "1"
+futures = "0.3"
+thiserror = "2"
+tracing = "0.1"
+serde = { version = "1", features = ["derive"] }

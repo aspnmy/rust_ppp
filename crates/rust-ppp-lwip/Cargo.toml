@@ -1,0 +1,17 @@
+[package]
+name = "rust-ppp-lwip"
+version = "0.1.0"
+edition = "2021"
+description = "lwIP replacement — embedded TCP/IP stack based on smoltcp"
+repository = "https://github.com/your-org/rust-ppp-lwip"
+
+[dependencies]
+smoltcp = { version = "0.11", features = ["proto-ipv4", "proto-ipv6", "proto-igmp", "socket-tcp", "socket-udp", "socket-icmp", "socket-raw"] }
+managed = "0.8"
+bytes = "1"
+thiserror = "2"
+tracing = "0.1"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
+env_logger = "0.11"

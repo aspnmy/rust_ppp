@@ -1,0 +1,21 @@
+[package]
+name = "rust-ppp-tap"
+version = "0.1.0"
+edition = "2021"
+description = "TUN/TAP virtual ethernet adapter (platform-specific)"
+
+[dependencies]
+rust-ppp-core = { path = "../rust-ppp-core" }
+tokio = { version = "1", features = ["net", "io-util"] }
+bytes = "1"
+thiserror = "2"
+tracing = "0.1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+tun = "0.6"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+tun = "0.6"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+wintun = "0.4"

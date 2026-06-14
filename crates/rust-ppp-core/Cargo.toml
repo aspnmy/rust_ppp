@@ -1,0 +1,21 @@
+[package]
+name = "rust-ppp-core"
+version = "0.1.0"
+edition = "2021"
+description = "Core types, configuration, cryptography primitives"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+aes-gcm = "0.10"
+chacha20poly1305 = "0.10"
+aes = "0.8"
+cfb-mode = "0.8"
+sha2 = "0.10"
+rand = "0.8"
+uuid = { version = "1", features = ["v4"] }
+base64 = "0.22"
+bytes = "1"
+thiserror = "2"
+tracing = "0.1"
+tokio = { version = "1", features = ["sync"] }
