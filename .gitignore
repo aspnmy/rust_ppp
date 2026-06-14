@@ -9,8 +9,8 @@
 .idea/
 *.iml
 
-# Config template
-appsettings.json
+# Local config overrides (copy from appsettings.json template)
+appsettings.local.json
 
 # Generated
 bin/

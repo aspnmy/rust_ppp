@@ -10,9 +10,9 @@ rust-ppp-protocol = { path = "../rust-ppp-protocol" }
 rust-ppp-transport = { path = "../rust-ppp-transport" }
 rust-ppp-tap = { path = "../rust-ppp-tap" }
 rust-ppp-lwip = { path = "../rust-ppp-lwip" }
-tokio = { version = "1", features = ["full"] }
-bytes = "1"
-futures = "0.3"
-thiserror = "2"
-tracing = "0.1"
-serde = { version = "1", features = ["derive"] }
+tokio = { workspace = true }
+bytes = { workspace = true }
+futures = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+serde = { workspace = true }

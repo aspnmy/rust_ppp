@@ -1,8 +1,14 @@
 // rust_ppp2 — PPP PRIVATE NETWORK™ 2 VPN (Rust rewrite of openppp2)
 // Entry point: pppd daemon
 
+// 可选分配器：Windows 默认 mimalloc（jemalloc 在 MSYS2 无法编译）
+#[cfg(feature = "jemalloc")]
 #[global_allocator]
 static ALLOC: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+
+#[cfg(feature = "mimalloc")]
+#[global_allocator]
+static ALLOC: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 use clap::Parser;
 
@@ -47,17 +53,27 @@ fn main() {
         .with_env_filter(format!("ppp={}", level))
         .init();
 
-    tracing::info!("rust_ppp2 v{} starting", env!("CARGO_PKG_VERSION"));
+    tracing::info!(
+        "rust_ppp2 v{} starting (allocator: {})",
+        env!("CARGO_PKG_VERSION"),
+        if cfg!(feature = "jemalloc") {
+            "jemalloc"
+        } else if cfg!(feature = "mimalloc") {
+            "mimalloc"
+        } else {
+            "system"
+        }
+    );
 
-    // Load configuration
-    let config_json = match std::fs::read_to_string(&cli.config) {
+    // Load configuration (Phase 1 will parse with serde)
+    let config_str = match std::fs::read_to_string(&cli.config) {
         Ok(c) => c,
         Err(e) => {
             tracing::error!("Failed to read config '{}': {}", cli.config, e);
             std::process::exit(1);
         }
     };
-    tracing::info!("Config loaded from: {}", cli.config);
+    tracing::info!("Config loaded from: {} ({} bytes)", cli.config, config_str.len());
 
     let rt = tokio::runtime::Runtime::new().expect("Failed to create tokio runtime");
 
